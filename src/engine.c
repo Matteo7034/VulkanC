@@ -3,6 +3,7 @@
 #include "device.h"
 #include <stdio.h>
 #include <string.h>
+#include "swapchain.h"
 #include "../include/debug.h"
 
 #define GLFW_INCLUDE_VULKAN
@@ -42,6 +43,7 @@ bool init_Vulkan(App* app){
             &app->presentQueue,
             app->surface);
     if(app->device == VK_NULL_HANDLE) return false;
+    if (!createSwapChain(app)) return false;
     return true;
 }
 
@@ -64,6 +66,14 @@ bool app_run(App*app){
 
 void app_cleanup(App *app){
     printf("[INFO] Cleaning up...\n");
+    // clean first swapchain then logical device 
+    cleanupSwapChain(app);
+
+    if (app->device != VK_NULL_HANDLE) {
+        printf("[INFO] Cleaning devices...\n");
+        vkDestroyDevice(app->device, NULL);
+        app->device = VK_NULL_HANDLE;
+    }
     if(app->device != VK_NULL_HANDLE){
         printf("[INFO] Cleaning devices...\n");
         vkDestroyDevice(app->device,NULL);

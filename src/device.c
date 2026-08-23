@@ -2,6 +2,9 @@
 #include <stdio.h>
 #include <vulkan/vulkan.h>
 #include <stdlib.h>
+#include "engine.h"
+#include <string.h>
+
 VkPhysicalDevice pickPhysicalDevice(App* app){
     uint32_t deviceCount = 0;
 
@@ -49,11 +52,42 @@ bool isDeviceSuitable(VkPhysicalDevice device){
     return isGpuTypeOk && deviceFeatures.geometryShader;
 }
 
+bool checkDeviceExtensionSupport(VkPhysicalDevice device){
+    uint32_t extensionCount = 0;
+    vkEnumerateDeviceExtensionProperties(device,NULL,&extensionCount,NULL);
+    if(extensionCount == 0) return false;
+    VkExtensionProperties* availableExtensions = malloc(extensionCount * sizeof(VkExtensionProperties));
+    if(availableExtensions == NULL){
+        fprintf(stderr,"[ERROR] not enough memory to allocate to availableExtensions\n");
+        return false;
+    }
+    vkEnumerateDeviceExtensionProperties(device,NULL,&extensionCount,availableExtensions);
+    for(uint32_t i =0 ; i < deviceExtensionCount;i++){
+        bool extensionFound = false;
+        for(uint32_t j = 0 ; j<extensionCount; j++){
+            if(strcmp(deviceExtensions[i],availableExtensions[j].extensionName) == 0 ){
+                extensionFound = true;
+                break;
+            }
+        }
+        if(!extensionFound){
+            free(availableExtensions);
+            return false;
+        }
+    }
+    free(availableExtensions);
+    return true;
+
+}
+
 int rateDeviceSuitability(VkPhysicalDevice device,VkSurfaceKHR surface){
     
     QueueFamilyIndices indices = findQueueFamilies(device,surface);
     if (!isQueueFamilyIndicesComplete(indices)) return 0;
     
+    bool extensionsSupported = checkDeviceExtensionSupport(device); 
+    if(!extensionsSupported) return 0;
+
     VkPhysicalDeviceProperties deviceProperties;
     VkPhysicalDeviceFeatures deviceFeatures;
     vkGetPhysicalDeviceProperties(device, &deviceProperties);
@@ -140,6 +174,10 @@ VkDevice createLogicalDevice(
     createInfo.queueCreateInfoCount = uniqueQueueCount;
     createInfo.pEnabledFeatures = &deviceFeatures;
     createInfo.enabledExtensionCount = 0;
+
+    //Device extensions:
+    createInfo.enabledExtensionCount = deviceExtensionCount;
+    createInfo.ppEnabledExtensionNames = deviceExtensions;
 
     if(enableValidationLayers){
         createInfo.enabledLayerCount =validationLayerCount;

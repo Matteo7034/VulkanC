@@ -18,17 +18,27 @@ extern const bool enableValidationLayers;
 extern const char* validationLayers[];
 extern const uint32_t validationLayerCount;
 
+extern const char* deviceExtensions[];
+extern const uint32_t deviceExtensionCount;
 
 typedef struct App{
     VkInstance instance;
     GLFWwindow* window;
     VkDebugUtilsMessengerEXT debugMessenger;
     VkPhysicalDevice physicalDevice;
+    
+    //device
     VkDevice device; 
     VkPhysicalDeviceFeatures deviceFeatures;
     VkQueue graphicsQueue;
     VkQueue presentQueue;
     VkSurfaceKHR surface;
+    //SwapChain
+    VkSwapchainKHR swapChain;
+    VkImage* swapChainImages;
+    uint32_t swapChainImageCount;
+    VkFormat swapChainImageFormat;
+    VkExtent2D swapChainExtent;
 }App;
 
 

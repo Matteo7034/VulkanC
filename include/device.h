@@ -32,4 +32,5 @@ VkDevice createLogicalDevice(
         VkQueue* outGraphicsQueue,
         VkQueue* outPresentQueue,
         VkSurfaceKHR surface);
+bool checkDeviceExtensionSupport(VkPhysicalDevice device);
 #endif
