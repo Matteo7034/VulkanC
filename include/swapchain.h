@@ -27,4 +27,7 @@ VkExtent2D chooseSwapExtent(const VkSurfaceCapabilitiesKHR* capabilites, GLFWwin
 bool createSwapChain(App* app);
 void cleanupSwapChain(App* app);
 
+bool createImageViews(App* app);
+void cleanupImageViews(App* app);
+
 #endif

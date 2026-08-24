@@ -44,6 +44,8 @@ bool init_Vulkan(App* app){
             app->surface);
     if(app->device == VK_NULL_HANDLE) return false;
     if (!createSwapChain(app)) return false;
+    if(!createImageViews(app)) return false;
+    
     return true;
 }
 
@@ -66,7 +68,10 @@ bool app_run(App*app){
 
 void app_cleanup(App *app){
     printf("[INFO] Cleaning up...\n");
+    printf("[INFO] cleaning Image Views\n");
+    cleanupImageViews(app);
     // clean first swapchain then logical device 
+    printf("[INFO] cleaning SwapChain\n");
     cleanupSwapChain(app);
 
     if (app->device != VK_NULL_HANDLE) {

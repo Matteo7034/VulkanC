@@ -39,6 +39,8 @@ typedef struct App{
     uint32_t swapChainImageCount;
     VkFormat swapChainImageFormat;
     VkExtent2D swapChainExtent;
+    //image Views
+    VkImageView* swapChainImageViews;
 }App;
 
 

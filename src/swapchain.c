@@ -173,3 +173,50 @@ void cleanupSwapChain(App* app) {
         app->swapChain = VK_NULL_HANDLE;
     }
 }
+
+
+
+
+bool createImageViews(App* app){
+    app->swapChainImageViews = malloc(app->swapChainImageCount*sizeof(VkImageView));
+    if(app->swapChainImageViews ==NULL){
+        fprintf(stderr,"[ERROR] Unable to allocate memory for SwapChain Image Views!\n");
+        return false;
+    }
+    for(size_t i =0; i<app->swapChainImageCount;i++){
+        VkImageViewCreateInfo createInfo = {0};
+        createInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+        createInfo.image = app->swapChainImages[i];
+        createInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+        createInfo.format = app->swapChainImageFormat;
+        createInfo.components.r = VK_COMPONENT_SWIZZLE_IDENTITY;
+        createInfo.components.g = VK_COMPONENT_SWIZZLE_IDENTITY;
+        createInfo.components.b = VK_COMPONENT_SWIZZLE_IDENTITY;
+        createInfo.components.a = VK_COMPONENT_SWIZZLE_IDENTITY;
+
+        createInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        createInfo.subresourceRange.baseMipLevel = 0;
+        createInfo.subresourceRange.levelCount = 1;
+        createInfo.subresourceRange.baseArrayLayer = 0;
+        createInfo.subresourceRange.layerCount = 1;
+
+        if (vkCreateImageView(app->device, &createInfo, NULL, &app->swapChainImageViews[i]) != VK_SUCCESS) {
+            fprintf(stderr, "[ERROR] Impossibile creare la VkImageView per l'immagine %zu!\n", i);
+            return false;
+        }
+    }
+    return true;
+
+}
+
+void cleanupImageViews(App* app) {
+    if (app->swapChainImageViews != NULL) {
+        for (size_t i = 0; i < app->swapChainImageCount; i++) {
+            if (app->swapChainImageViews[i] != VK_NULL_HANDLE) {
+                vkDestroyImageView(app->device, app->swapChainImageViews[i], NULL);
+            }
+        }
+        free(app->swapChainImageViews);
+        app->swapChainImageViews = NULL;
+    }
+}
