@@ -5,6 +5,7 @@
 #include <string.h>
 #include "swapchain.h"
 #include "../include/debug.h"
+#include "pipeline.h"
 
 #define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
@@ -45,6 +46,7 @@ bool init_Vulkan(App* app){
     if(app->device == VK_NULL_HANDLE) return false;
     if (!createSwapChain(app)) return false;
     if(!createImageViews(app)) return false;
+    if(!createGraphicsPipeline()) return false;
     
     return true;
 }
