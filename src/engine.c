@@ -46,7 +46,7 @@ bool init_Vulkan(App* app){
     if(app->device == VK_NULL_HANDLE) return false;
     if (!createSwapChain(app)) return false;
     if(!createImageViews(app)) return false;
-    if(!createGraphicsPipeline()) return false;
+    if(!createGraphicsPipeline(app)) return false;
     
     return true;
 }

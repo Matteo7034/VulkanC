@@ -5,7 +5,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include "engine.h"
+char* readFile(const char* filename,size_t* outSize);
 
-bool createGraphicsPipeline();
+VkShaderModule createShaderModule(VkDevice device,const char* code,size_t codeSize);
+
+bool createGraphicsPipeline(App* app);
 
 #endif
