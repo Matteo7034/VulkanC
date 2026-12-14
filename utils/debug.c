@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <GLFW/glfw3.h>
 
+
 const char** getRequiredExtensions(uint32_t *outCount){
     uint32_t glfwExtensionCount = 0;
     const char** glfwExtensions;

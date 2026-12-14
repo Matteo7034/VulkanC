@@ -168,29 +168,26 @@ VkDevice createLogicalDevice(
         queueCreateInfos[i].pQueuePriorities = &queuePriority;
     }
 
-    VkDeviceCreateInfo createInfo={0};
-    createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-    createInfo.pQueueCreateInfos = queueCreateInfos;
-    createInfo.queueCreateInfoCount = uniqueQueueCount;
-    createInfo.pEnabledFeatures = &deviceFeatures;
-    createInfo.enabledExtensionCount = 0;
+	VkDeviceCreateInfo createInfo={0};
+	createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+	createInfo.pQueueCreateInfos = queueCreateInfos;
+	createInfo.queueCreateInfoCount = uniqueQueueCount;
+	createInfo.pEnabledFeatures = &deviceFeatures;
+	createInfo.enabledExtensionCount = 0;
 
-    //Device extensions:
-    createInfo.enabledExtensionCount = deviceExtensionCount;
-    createInfo.ppEnabledExtensionNames = deviceExtensions;
 
-    if(enableValidationLayers){
-        createInfo.enabledLayerCount =validationLayerCount;
-        createInfo.ppEnabledLayerNames = validationLayers;
-    }else{
-        createInfo.enabledLayerCount = 0;
-    }
+	//Device extensions:
+	createInfo.enabledExtensionCount = deviceExtensionCount;
+	createInfo.ppEnabledExtensionNames = deviceExtensions;
 
-    VkDevice device = VK_NULL_HANDLE;
-    if(vkCreateDevice(physicalDevice,&createInfo,NULL,&device)!=VK_SUCCESS){
-        fprintf(stderr,"[ERROR] failed to create logical device!\n");
-    }
-    vkGetDeviceQueue(device,indices.graphicsFamily.value,0,outGraphicsQueue);
-    vkGetDeviceQueue(device,indices.presentFamily.value,0,outPresentQueue);
-    return device;
+
+	createInfo.enabledLayerCount = 0;
+	createInfo.ppEnabledLayerNames = NULL;
+	VkDevice device = VK_NULL_HANDLE;
+	if(vkCreateDevice(physicalDevice,&createInfo,NULL,&device)!=VK_SUCCESS){
+		fprintf(stderr,"[ERROR] failed to create logical device!\n");
+	}
+	vkGetDeviceQueue(device,indices.graphicsFamily.value,0,outGraphicsQueue);
+	vkGetDeviceQueue(device,indices.presentFamily.value,0,outPresentQueue);
+	return device;
 }
