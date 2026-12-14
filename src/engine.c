@@ -69,45 +69,55 @@ bool app_run(App*app){
 }
 
 void app_cleanup(App *app){
-    printf("[INFO] Cleaning up...\n");
-    printf("[INFO] cleaning Image Views\n");
-    cleanupImageViews(app);
-    // clean first swapchain then logical device 
-    printf("[INFO] cleaning SwapChain\n");
-    cleanupSwapChain(app);
+	printf("[INFO] Cleaning up...\n");
+	if(app->device != VK_NULL_HANDLE && app->pipelineLayout != VK_NULL_HANDLE)
+	{
+		vkDestroyPipelineLayout(
+			app->device,
+			app->pipelineLayout,
+			NULL);
+		app->pipelineLayout = VK_NULL_HANDLE;
+	}
+		
+	printf("[INFO] cleaning Image Views\n");
+	cleanupImageViews(app);
 
-    if (app->device != VK_NULL_HANDLE) {
-        printf("[INFO] Cleaning devices...\n");
-        vkDestroyDevice(app->device, NULL);
-        app->device = VK_NULL_HANDLE;
-    }
-    if(app->device != VK_NULL_HANDLE){
-        printf("[INFO] Cleaning devices...\n");
-        vkDestroyDevice(app->device,NULL);
-        app->device = VK_NULL_HANDLE;
-    }
-    
-    if (enableValidationLayers && app->debugMessenger != VK_NULL_HANDLE) {
-        printf("[INFO] Cleaning DebugMessenger...\n");
-        destroyDebugUtilsMessengerEXT(app->instance, app->debugMessenger, NULL);
-        app->debugMessenger = VK_NULL_HANDLE;
-    }
-    if(app->surface != VK_NULL_HANDLE){
-        printf("[INFO] Cleaning Surface...\n");
-        vkDestroySurfaceKHR(app->instance, app->surface, NULL);
-    }
-    if (app->instance != VK_NULL_HANDLE) {
-        printf("[INFO] Cleaning Instance...\n");
-        vkDestroyInstance(app->instance, NULL);
-        app->instance = VK_NULL_HANDLE;
-    }
+	// clean first swapchain then logical device 
+	printf("[INFO] cleaning SwapChain\n");
+	cleanupSwapChain(app);
 
-    if(app->window != NULL){
-        printf("[INFO] Cleaning GLFW...\n");
-        glfwDestroyWindow(app->window);
-        app->window = NULL;
-        glfwTerminate();
-    }
+	if (app->device != VK_NULL_HANDLE) {
+		printf("[INFO] Cleaning devices...\n");
+		vkDestroyDevice(app->device, NULL);
+		app->device = VK_NULL_HANDLE;
+	}
+	if(app->device != VK_NULL_HANDLE){
+		printf("[INFO] Cleaning devices...\n");
+		vkDestroyDevice(app->device,NULL);
+		app->device = VK_NULL_HANDLE;
+	}
+
+	if (enableValidationLayers && app->debugMessenger != VK_NULL_HANDLE) {
+		printf("[INFO] Cleaning DebugMessenger...\n");
+		destroyDebugUtilsMessengerEXT(app->instance, app->debugMessenger, NULL);
+		app->debugMessenger = VK_NULL_HANDLE;
+	}
+	if(app->surface != VK_NULL_HANDLE){
+		printf("[INFO] Cleaning Surface...\n");
+		vkDestroySurfaceKHR(app->instance, app->surface, NULL);
+	}
+	if (app->instance != VK_NULL_HANDLE) {
+		printf("[INFO] Cleaning Instance...\n");
+		vkDestroyInstance(app->instance, NULL);
+		app->instance = VK_NULL_HANDLE;
+	}
+
+	if(app->window != NULL){
+		printf("[INFO] Cleaning GLFW...\n");
+		glfwDestroyWindow(app->window);
+		app->window = NULL;
+		glfwTerminate();
+	}
 }
 
 bool checkValidationLayerSupport(){
