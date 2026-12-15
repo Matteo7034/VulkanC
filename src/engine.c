@@ -29,27 +29,28 @@ void init_window(App *app){
 }
 
 bool init_Vulkan(App* app){
-    //instance
-    if(!create_Instance(app)) return false;
-    if(!setupDebugMessenger(app)) return false;
-    //surface
-    app->surface = createSurface(app);
-    if(app->surface == VK_NULL_HANDLE) return false;
-    //device
-    app->physicalDevice = pickPhysicalDevice(app);
-    if(app->physicalDevice == VK_NULL_HANDLE) return false;
-    app->device = createLogicalDevice(
-            app->physicalDevice,
-            app->deviceFeatures,
-            &app->graphicsQueue,
-            &app->presentQueue,
-            app->surface);
-    if(app->device == VK_NULL_HANDLE) return false;
-    if (!createSwapChain(app)) return false;
-    if(!createImageViews(app)) return false;
-    if(!createGraphicsPipeline(app)) return false;
-    
-    return true;
+	//instance
+	if(!create_Instance(app)) return false;
+	if(!setupDebugMessenger(app)) return false;
+	//surface
+	app->surface = createSurface(app);
+	if(app->surface == VK_NULL_HANDLE) return false;
+	//device
+	app->physicalDevice = pickPhysicalDevice(app);
+	if(app->physicalDevice == VK_NULL_HANDLE) return false;
+	app->device = createLogicalDevice(
+	    app->physicalDevice,
+	    app->deviceFeatures,
+	    &app->graphicsQueue,
+	    &app->presentQueue,
+	    app->surface);
+	if(app->device == VK_NULL_HANDLE) return false;
+	if (!createSwapChain(app)) return false;
+	if(!createImageViews(app)) return false;
+	if(!createRenderPass(app)) return false;
+	if(!createGraphicsPipeline(app)) return false;
+
+	return true;
 }
 
 
@@ -71,6 +72,7 @@ bool app_run(App*app){
 
 void app_cleanup(App *app){
 	printf("[INFO] Cleaning up...\n");
+	printf("[INFO] cleaning pipelineLayout\n");
 	if(app->device != VK_NULL_HANDLE && app->pipelineLayout != VK_NULL_HANDLE)
 	{
 		vkDestroyPipelineLayout(
@@ -79,7 +81,12 @@ void app_cleanup(App *app){
 			NULL);
 		app->pipelineLayout = VK_NULL_HANDLE;
 	}
-		
+	printf("[INFO] cleaning RenderPass\n");
+	if(app->renderPass != VK_NULL_HANDLE)
+	{
+		vkDestroyRenderPass(app->device,app->renderPass,NULL);
+		app->renderPass = VK_NULL_HANDLE;
+	}
 	printf("[INFO] cleaning Image Views\n");
 	cleanupImageViews(app);
 
