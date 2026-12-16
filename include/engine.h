@@ -41,8 +41,12 @@ typedef struct App{
     VkExtent2D swapChainExtent;
     //image Views
     VkImageView* swapChainImageViews;
+    //Pipeline
     VkRenderPass renderPass;
     VkPipelineLayout pipelineLayout;
+    VkPipeline graphicsPipeline;
+    //Frame Buffers
+    VkFramebuffer* swapChainFramebuffers;
 
 }App;
 

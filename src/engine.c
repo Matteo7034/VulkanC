@@ -49,6 +49,7 @@ bool init_Vulkan(App* app){
 	if(!createImageViews(app)) return false;
 	if(!createRenderPass(app)) return false;
 	if(!createGraphicsPipeline(app)) return false;
+	if(!createFramebuffers(app)) return false;
 
 	return true;
 }
@@ -72,6 +73,21 @@ bool app_run(App*app){
 
 void app_cleanup(App *app){
 	printf("[INFO] Cleaning up...\n");
+	printf("[INFO] Cleaning framebuffers\n");
+	if(app->device != VK_NULL_HANDLE && app->swapChainFramebuffers != VK_NULL_HANDLE)
+	{
+		for (size_t i = 0 ; i < app->swapChainImageCount;i++)
+		{
+			vkDestroyFramebuffer(app->device,app->swapChainFramebuffers[i],NULL);
+			app->swapChainFramebuffers[i] = VK_NULL_HANDLE;
+		}
+	}
+	printf("[INFO] Cleaning graphicsPipeline\n");
+	if(app->device != VK_NULL_HANDLE && app->graphicsPipeline != VK_NULL_HANDLE)
+	{
+		vkDestroyPipeline(app->device,app->graphicsPipeline,NULL);
+		app->graphicsPipeline = VK_NULL_HANDLE;
+	}
 	printf("[INFO] cleaning pipelineLayout\n");
 	if(app->device != VK_NULL_HANDLE && app->pipelineLayout != VK_NULL_HANDLE)
 	{

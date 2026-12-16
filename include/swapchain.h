@@ -29,5 +29,6 @@ void cleanupSwapChain(App* app);
 
 bool createImageViews(App* app);
 void cleanupImageViews(App* app);
+bool createFramebuffers(App* app);
 
 #endif

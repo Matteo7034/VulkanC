@@ -90,7 +90,6 @@ bool createGraphicsPipeline(App* app){
 	fragShaderStageInfo
 	};
 
-	(void)shaderStages; //
 
 	//Dynamic state
 	VkDynamicState * dynamicStates = malloc(2* sizeof(VkDynamicState));
@@ -198,6 +197,32 @@ bool createGraphicsPipeline(App* app){
 	{
 	    fprintf(stderr,"failed to create pipeline layout!\n");
 	    return false;
+	}
+
+	VkGraphicsPipelineCreateInfo pipelineInfo = {0};
+	pipelineInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
+	pipelineInfo.stageCount = 2;
+	pipelineInfo.pStages = shaderStages;
+	//referencing the array of VkPipelineShaderStageCreateInfo structs.
+	pipelineInfo.pVertexInputState = &vertexInputInfo;
+	pipelineInfo.pInputAssemblyState = &inputAssembly;
+	pipelineInfo.pViewportState = &viewportState;
+	pipelineInfo.pRasterizationState = &rasterizer;
+	pipelineInfo.pMultisampleState = &multisampling;
+	pipelineInfo.pDepthStencilState = NULL; // Optional
+	pipelineInfo.pColorBlendState = &colorBlending;
+	pipelineInfo.pDynamicState = &dynamicState;
+	//reference all of the structures describibg the fixed-function stage
+	pipelineInfo.layout = app->pipelineLayout;
+	pipelineInfo.renderPass = app->renderPass;
+	pipelineInfo.subpass = 0;
+	pipelineInfo.basePipelineHandle = VK_NULL_HANDLE; // Optional
+	pipelineInfo.basePipelineIndex = -1; // Optional
+
+	if(vkCreateGraphicsPipelines(app->device,VK_NULL_HANDLE,1,&pipelineInfo,NULL,&app->graphicsPipeline) != VK_SUCCESS)
+	{
+		fprintf(stderr,"[ERROR] failed to create graphics pipeline!\n");
+		return false;
 	}
 
 

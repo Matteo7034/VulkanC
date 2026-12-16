@@ -220,3 +220,33 @@ void cleanupImageViews(App* app) {
         app->swapChainImageViews = NULL;
     }
 }
+bool createFramebuffers(App* app)
+{
+	app->swapChainFramebuffers = calloc(app->swapChainImageCount,sizeof(VkFramebuffer));
+	if(app->swapChainFramebuffers == NULL)
+	{
+		fprintf(stderr,"[ERROR] failed to allocate swapchain framebuffers!\n");
+		return false;
+	}
+	for(size_t i = 0 ; i < app->swapChainImageCount;i++)
+	{
+		VkImageView attachments[] = {app->swapChainImageViews[i]};
+
+		VkFramebufferCreateInfo framebufferInfo={0};
+		framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+		framebufferInfo.renderPass = app->renderPass;
+		framebufferInfo.attachmentCount = 1;
+		framebufferInfo.pAttachments = attachments;
+		framebufferInfo.width = app->swapChainExtent.width;
+		framebufferInfo.height = app->swapChainExtent.height;
+		framebufferInfo.layers = 1;
+		if(vkCreateFramebuffer(app->device,&framebufferInfo,NULL,&app->swapChainFramebuffers[i]) != VK_SUCCESS)
+		{
+			fprintf(stderr,"[ERROR] failed to create framebuffer!");
+			return false;
+		}
+	}
+	free(app->swapChainFramebuffers);
+	app->swapChainFramebuffers = NULL;
+	return true;
+}
